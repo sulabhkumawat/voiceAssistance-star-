@@ -1,7 +1,10 @@
 # greeter.py
 
 import random
-import pyttsx3
+from gtts import gTTS
+from playsound import playsound
+import os
+import tempfile
 
 def say_greeting(app_name):
     greetings = {
@@ -19,7 +22,17 @@ def say_greeting(app_name):
             "Back to basics, are we?",
             "Just some light note-taking, huh?",
             "Unleashing creativity, one text at a time!"
-        ]
+        ],
+        "photoshop": [
+            "Let's make some art, master!",
+            "Time to unleash your creativity!",
+            "Pixels beware, here comes the master!"
+        ],
+        "spotify": [
+            "Music time! Let's get in the groove!",
+            "Master's playlist activated!",
+            "Tunes incoming, master!"
+        ],
     }
 
     message_list = greetings.get(app_name.lower(), [
@@ -29,18 +42,14 @@ def say_greeting(app_name):
     message = random.choice(message_list)
     _speak(message)
 
-def _speak(message):
-    print(f"[Greeting] {message}")
-    engine = pyttsx3.init()
-    engine.setProperty('rate', 180)
+def _speak(text):
+    print(f"[Greeting] {text}")
+    tts = gTTS(text=text, lang="en", tld="co.uk")  # You can try 'com.au', 'co.in', etc. for accents
 
-    voices = engine.getProperty('voices')
+    # Save to a temporary file
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".mp3") as fp:
+        temp_path = fp.name
+        tts.save(temp_path)
 
-    # Try to choose a voice with a "Japanese" name (if installed)
-    for voice in voices:
-        if "japanese" in voice.name.lower() or "asia" in voice.name.lower():
-            engine.setProperty('voice', voice.id)
-            break
-
-    engine.say(message)
-    engine.runAndWait()
+    playsound(temp_path)
+    os.remove(temp_path)
